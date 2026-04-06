@@ -45,7 +45,7 @@ Uncomment or add a block in [k8s/configmap.yaml](k8s/configmap.yaml):
 
 ```
 myapp.{$MY_DOMAIN} {
-  reverse_proxy myapp.myapp.svc.cluster.local:8080
+  reverse_proxy myapp.myapp.svc.cluster.local:<PORT>
 }
 ```
 
