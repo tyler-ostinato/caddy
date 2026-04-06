@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-config
+  namespace: caddy
+data:
+  Caddyfile: |
+    # Caddyfile for Kubernetes
+    # All services use svc.cluster.local DNS for cross-namespace routing.
+    # Caddy automatically obtains Let's Encrypt TLS certs for all site blocks.
+    # Requires ports 80 and 443 forwarded from your router to this machine,
+    # and DNS A records pointing each subdomain to your public IP.
+
+    {
+      email {$TLS_EMAIL}
+
+      # Logs go to stdout — use 'just logs' or 'kubectl logs' to read them
+      log {
+        output stdout
+        format json
+      }
+    }
+
+    # Radarr
+    radarr.{$MY_DOMAIN} {
+      reverse_proxy radarr.radarr.svc.cluster.local:7878
+    }
+
+    # Sonarr
+    sonarr.{$MY_DOMAIN} {
+      reverse_proxy sonarr.sonarr.svc.cluster.local:8989
+    }
+
+    # --- Not yet deployed to cluster ---
+
+    # Portainer
+    # portainer.{$MY_DOMAIN} {
+    #   reverse_proxy portainer.portainer.svc.cluster.local:9000
+    # }
+
+    # Jellyfin
+    # jellyfin.{$MY_DOMAIN} {
+    #   reverse_proxy jellyfin.jellyfin.svc.cluster.local:8096
+    # }
+
+    # Home Assistant
+    # ha.{$MY_DOMAIN} {
+    #   reverse_proxy homeassistant.homeassistant.svc.cluster.local:8123
+    # }
+
+    # Grafana
+    # grafana.{$MY_DOMAIN} {
+    #   reverse_proxy grafana.grafana.svc.cluster.local:3000
+    # }
