@@ -31,21 +31,21 @@ data:
       reverse_proxy sonarr.sonarr.svc.cluster.local:8989
     }
 
+    # Home Assistant
+    ha.{$MY_DOMAIN} {
+      reverse_proxy homeassistant.home-assistant.svc.cluster.local:8123
+    }
+
+    # Jellyfin
+    jellyfin.{$MY_DOMAIN} {
+      reverse_proxy jellyfin.jellyfin.svc.cluster.local:8096
+    }
+
     # --- Not yet deployed to cluster ---
 
     # Portainer
     # portainer.{$MY_DOMAIN} {
     #   reverse_proxy portainer.portainer.svc.cluster.local:9000
-    # }
-
-    # Jellyfin
-    # jellyfin.{$MY_DOMAIN} {
-    #   reverse_proxy jellyfin.jellyfin.svc.cluster.local:8096
-    # }
-
-    # Home Assistant
-    # ha.{$MY_DOMAIN} {
-    #   reverse_proxy homeassistant.homeassistant.svc.cluster.local:8123
     # }
 
     # Grafana
