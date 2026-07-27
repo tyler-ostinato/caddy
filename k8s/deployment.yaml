@@ -5,6 +5,11 @@ metadata:
   namespace: caddy
 spec:
   replicas: 1
+  strategy:
+    # hostPort 80/443 can only be bound by one pod on this single-node
+    # cluster, so RollingUpdate's default "bring up new before killing old"
+    # deadlocks forever. Kill the old pod first instead.
+    type: Recreate
   selector:
     matchLabels:
       app: caddy

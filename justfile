@@ -54,6 +54,16 @@ reload:
         caddy reload --config /etc/caddy/Caddyfile
     echo "✓ Caddyfile reloaded."
 
+# Restart the pod (use after config changes that must drop existing
+# connections, e.g. tightening access — 'reload' keeps old connections alive
+# on old routes until they close)
+restart:
+    kubectl rollout restart deployment/caddy \
+        -n "{{namespace}}" --context "kind-{{cluster}}"
+    kubectl rollout status deployment/caddy \
+        -n "{{namespace}}" --context "kind-{{cluster}}"
+    echo "✓ caddy restarted."
+
 # Stream logs
 logs:
     kubectl logs -n "{{namespace}}" --context "kind-{{cluster}}" \

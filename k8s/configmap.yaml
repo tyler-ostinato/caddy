@@ -21,34 +21,54 @@ data:
       }
     }
 
-    # Radarr
+    # Restricts a site block to traffic that arrived via the Service
+    # ClusterIP (the Tailscale subnet router path) rather than Caddy's public
+    # hostPort binding. kube-proxy SNATs any non-pod-CIDR source (e.g. a
+    # Tailscale-forwarded request) into the pod CIDR before it reaches this
+    # container, while direct public internet requests keep their real
+    # client IP — verified via conntrack. IPv4-only; this cluster is
+    # single-stack today.
+    (private_only) {
+      @blocked not remote_ip 10.244.0.0/16
+      respond @blocked "Not found" 403
+    }
+
+    # Radarr — private only (Tailscale)
     radarr.{$MY_DOMAIN} {
+      import private_only
       reverse_proxy radarr.radarr.svc.cluster.local:7878
     }
 
-    # Sonarr
+    # Sonarr — private only (Tailscale)
     sonarr.{$MY_DOMAIN} {
+      import private_only
       reverse_proxy sonarr.sonarr.svc.cluster.local:8989
     }
 
-    # Home Assistant
+    # Grafana (observability) — private only (Tailscale)
+    grafana.{$MY_DOMAIN} {
+      import private_only
+      reverse_proxy grafana.monitoring.svc.cluster.local:80
+    }
+
+    # qBittorrent — private only (Tailscale)
+    qbit.{$MY_DOMAIN} {
+      import private_only
+      reverse_proxy nordlynx.nordlynx.svc.cluster.local:8088
+    }
+
+    # Prowlarr — private only (Tailscale)
+    prowlarr.{$MY_DOMAIN} {
+      import private_only
+      reverse_proxy prowlarr.prowlarr.svc.cluster.local:9696
+    }
+
+    # Home Assistant — public (Phase 3 will add Authentik forward_auth here)
     ha.{$MY_DOMAIN} {
       reverse_proxy homeassistant.home-assistant.svc.cluster.local:8123
     }
 
-    # Jellyfin
+    # Jellyfin — public (Phase 3 will add Authentik forward_auth here)
     jellyfin.{$MY_DOMAIN} {
       reverse_proxy jellyfin.jellyfin.svc.cluster.local:8096
     }
-
-    # --- Not yet deployed to cluster ---
-
-    # Portainer
-    # portainer.{$MY_DOMAIN} {
-    #   reverse_proxy portainer.portainer.svc.cluster.local:9000
-    # }
-
-    # Grafana
-    # grafana.{$MY_DOMAIN} {
-    #   reverse_proxy grafana.grafana.svc.cluster.local:3000
-    # }
